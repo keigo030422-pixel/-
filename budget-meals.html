@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>週1万円 節約めしプラン</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #fdf8f0;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    color: #2d2010;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #e8643a 0%, #c94b1f 50%, #a83518 100%);
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute; bottom: -30px; left: -20px;
+    width: 90px; height: 90px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .header-emoji { font-size: 36px; margin-bottom: 6px; }
+  .header h1 { color: #fff; font-size: 22px; font-weight: 900; margin-bottom: 4px; letter-spacing: 0.02em; }
+  .header p { color: rgba(255,255,255,0.85); font-size: 13px; }
+  .budget-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 18px;
+    margin-top: 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Budget bar */
+  .budget-bar {
+    background: #fff;
+    margin: 16px 16px 0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .budget-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .budget-bar-label { font-size: 13px; color: #888; }
+  .budget-bar-amount { font-size: 18px; font-weight: 900; color: #e8643a; }
+  .bar-track { background: #f0ebe2; border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #e8643a, #f0a070); border-radius: 6px; transition: width 0.6s ease; }
+  .bar-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+  .bar-min { font-size: 11px; color: #aaa; }
+  .bar-余裕 { font-size: 12px; color: #4caf50; font-weight: 700; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    margin: 16px 16px 0;
+    background: #f0ebe2;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 4px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    background: transparent;
+    color: #888;
+  }
+  .tab-btn.active {
+    background: #e8643a;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(232,100,58,0.3);
+  }
+
+  /* Content area */
+  .content { padding: 16px 16px 60px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Day selector */
+  .day-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; scrollbar-width: none; }
+  .day-selector::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0;
+    width: 52px;
+    padding: 8px 0;
+    border-radius: 12px;
+    border: 2px solid #e0d8cc;
+    background: #fff;
+    color: #666;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .day-btn.active { border-color: #e8643a; background: #e8643a; color: #fff; }
+  .day-btn-icon { font-size: 16px; }
+  .day-btn-name { font-size: 13px; font-weight: 700; }
+  .day-btn-cost { font-size: 10px; opacity: 0.8; }
+
+  /* Day card */
+  .day-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .day-card-header {
+    background: linear-gradient(135deg, #e8643a, #c94b1f);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .day-card-header-label { color: rgba(255,255,255,0.8); font-size: 11px; }
+  .day-card-header-theme { color: #fff; font-size: 16px; font-weight: 900; }
+  .day-total-badge { background: rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 12px; color: #fff; font-weight: 900; font-size: 16px; }
+  .meals { padding: 16px 18px; }
+  .meal-row { display: flex; align-items: center; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; gap: 12px; }
+  .meal-emoji { font-size: 24px; }
+  .meal-label { font-size: 11px; color: #888; font-weight: 700; }
+  .meal-name { font-size: 14px; font-weight: 700; }
+  .meal-cost { font-size: 13px; font-weight: 900; color: #e8643a; text-align: right; }
+  .meal-time { font-size: 11px; color: #aaa; text-align: right; }
+  .tip-box { margin: 0 18px 18px; background: #fdf8f0; border: 1.5px dashed #e8c0a0; border-radius: 10px; padding: 10px 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .tip-icon { font-size: 18px; }
+  .tip-text { font-size: 12px; color: #7a5c3a; line-height: 1.6; }
+
+  /* Weekly summary */
+  .week-summary { background: #2d2010; border-radius: 14px; padding: 16px 18px; color: #fff; }
+  .week-summary-title { font-size: 13px; opacity: 0.7; margin-bottom: 8px; }
+  .week-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .week-row-label { font-size: 13px; }
+  .week-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .week-bar { height: 6px; background: #e8643a; border-radius: 3px; opacity: 0.7; }
+  .week-cost { font-size: 12px; font-weight: 700; color: #f0a070; min-width: 40px; text-align: right; }
+  .week-total { border-top: 1px solid rgba(255,255,255,0.2); margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; }
+  .week-total-label { font-weight: 700; }
+  .week-total-amount { font-weight: 900; color: #4caf50; font-size: 16px; }
+
+  /* Shopping */
+  .shop-header { margin-bottom: 12px; padding: 12px 16px; background: #e8f5e9; border-radius: 12px; display: flex; gap: 8px; align-items: center; }
+  .shop-cat-title { font-size: 12px; font-weight: 900; color: #e8643a; margin-bottom: 8px; padding: 4px 0; border-bottom: 2px solid #f0d8c8; }
+  .shop-item { background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .shop-item-left { display: flex; align-items: center; gap: 10px; }
+  .shop-item-icon { font-size: 20px; }
+  .shop-item-name { font-size: 14px; }
+  .shop-item-price { font-size: 14px; font-weight: 700; }
+  .shop-total-card { background: linear-gradient(135deg, #e8643a, #c94b1f); border-radius: 14px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .shop-total-label { color: rgba(255,255,255,0.8); font-size: 12px; }
+  .shop-total-amount { color: #fff; font-size: 24px; font-weight: 900; }
+  .shop-remain-label { color: rgba(255,255,255,0.8); font-size: 12px; text-align: right; }
+  .shop-remain-amount { color: #ffd54f; font-size: 20px; font-weight: 900; text-align: right; }
+
+  /* Recipes */
+  .recipe-hint { font-size: 12px; color: #888; margin-bottom: 14px; }
+  .recipe-card { background: #fff; border-radius: 14px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .recipe-header { width: 100%; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+  .recipe-left { display: flex; align-items: center; gap: 12px; }
+  .recipe-emoji { font-size: 30px; }
+  .recipe-name { font-size: 15px; font-weight: 700; }
+  .recipe-meta { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .recipe-arrow { width: 28px; height: 28px; border-radius: 50%; background: #f0ebe2; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: transform 0.3s; flex-shrink: 0; }
+  .recipe-arrow.open { transform: rotate(180deg); }
+  .recipe-body { padding: 0 16px 16px; border-top: 1px solid #f0ebe2; display: none; }
+  .recipe-body.open { display: block; }
+  .recipe-section-title { font-size: 12px; font-weight: 900; color: #e8643a; margin: 12px 0 8px; }
+  .ingredients-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ingredient-tag { background: #fdf8f0; border: 1px solid #e8c0a0; border-radius: 20px; padding: 3px 10px; font-size: 12px; }
+  .step-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 22px; height: 22px; background: #e8643a; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; }
+  .step-text { font-size: 13px; line-height: 1.6; color: #3a2810; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-emoji">🍱</div>
+  <h1>週1万円 節約めしプラン</h1>
+  <p>一人暮らし向け・7日間完全ガイド</p>
+  <div class="budget-badge">食費目標：¥10,000 / 週</div>
+</div>
+
+<!-- Budget bar -->
+<div class="budget-bar">
+  <div class="budget-bar-header">
+    <span class="budget-bar-label">食材費合計（買い物リスト）</span>
+    <span class="budget-bar-amount">¥7,490</span>
+  </div>
+  <div class="bar-track">
+    <div class="bar-fill" style="width:74.9%"></div>
+  </div>
+  <div class="bar-labels">
+    <span class="bar-min">¥0</span>
+    <span class="bar-余裕">あと ¥2,510 の余裕あり 🎉</span>
+    <span class="bar-min">¥10,000</span>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('plan',this)">📅 週間プラン</button>
+  <button class="tab-btn" onclick="switchTab('shop',this)">🛒 買い物リスト</button>
+  <button class="tab-btn" onclick="switchTab('recipe',this)">👨‍🍳 レシピ</button>
+</div>
+
+<div class="content">
+
+  <!-- PLAN TAB -->
+  <div class="tab-panel active" id="tab-plan">
+    <div class="day-selector" id="daySelector"></div>
+    <div class="day-card" id="dayCard"></div>
+    <div class="week-summary" id="weekSummary"></div>
+  </div>
+
+  <!-- SHOP TAB -->
+  <div class="tab-panel" id="tab-shop">
+    <div class="shop-header">
+      <span style="font-size:20px">💰</span>
+      <div>
+        <div style="font-size:12px;color:#4caf50;font-weight:700">1週間分の買い物リスト</div>
+        <div style="font-size:11px;color:#666">まとめ買いで節約！週1回スーパーへ</div>
+      </div>
+    </div>
+    <div id="shopList"></div>
+    <div class="shop-total-card">
+      <div><div class="shop-total-label">合計金額</div><div class="shop-total-amount">¥7,490</div></div>
+      <div><div class="shop-remain-label">予算まで</div><div class="shop-remain-amount">¥2,510 余り</div></div>
+    </div>
+  </div>
+
+  <!-- RECIPE TAB -->
+  <div class="tab-panel" id="tab-recipe">
+    <p class="recipe-hint">タップしてレシピを表示 👇</p>
+    <div id="recipeList"></div>
+  </div>
+
+</div>
+
+<script>
+const mealPlan = [
+  { day:"月", icon:"🌙", theme:"作り置きスタート日", meals:{ breakfast:{name:"卵かけご飯",cost:30,time:"3分",emoji:"🥚"}, lunch:{name:"もやし炒め弁当",cost:60,time:"10分",emoji:"🥡"}, dinner:{name:"鶏むね肉の照り焼き＋味噌汁",cost:180,time:"20分",emoji:"🍗"} }, total:270, tip:"鶏むねは週の始めに買うと安い。2枚まとめて仕込もう！" },
+  { day:"火", icon:"🌙", theme:"作り置き活用日", meals:{ breakfast:{name:"バナナ＋ヨーグルト",cost:50,time:"2分",emoji:"🍌"}, lunch:{name:"昨日の照り焼きご飯",cost:0,time:"0分",emoji:"🍱"}, dinner:{name:"豆腐と野菜の味噌炒め",cost:150,time:"15分",emoji:"🥘"} }, total:200, tip:"豆腐は安くてタンパク質たっぷり。冷蔵庫の野菜を一掃しよう！" },
+  { day:"水", icon:"🌙", theme:"うどんの日", meals:{ breakfast:{name:"食パン＋目玉焼き",cost:40,time:"5分",emoji:"🍳"}, lunch:{name:"かけうどん（ねぎ・卵）",cost:80,time:"5分",emoji:"🍜"}, dinner:{name:"豚こまと白菜の鍋",cost:220,time:"20分",emoji:"🍲"} }, total:340, tip:"うどんは5食入り200円以下で買える！鍋は翌日も使える。" },
+  { day:"木", icon:"🌙", theme:"鍋リメイク日", meals:{ breakfast:{name:"卵かけご飯",cost:30,time:"3分",emoji:"🥚"}, lunch:{name:"昨日の鍋でうどん",cost:50,time:"5分",emoji:"🍜"}, dinner:{name:"もやし＋豚こまの野菜炒め",cost:160,time:"15分",emoji:"🍽️"} }, total:240, tip:"昨日の鍋スープにうどんを入れるだけ。旨味たっぷりで絶品！" },
+  { day:"金", icon:"🌙", theme:"週末前の節約日", meals:{ breakfast:{name:"バナナ＋食パン",cost:40,time:"2分",emoji:"🍞"}, lunch:{name:"卵チャーハン",cost:70,time:"10分",emoji:"🍳"}, dinner:{name:"サバ缶と大根の煮物",cost:190,time:"25分",emoji:"🐟"} }, total:300, tip:"サバ缶は1缶100円前後。DHA豊富でコスパ最強の栄養源！" },
+  { day:"土", icon:"☀️", theme:"ちょっと贅沢日", meals:{ breakfast:{name:"ホットケーキ",cost:60,time:"15分",emoji:"🥞"}, lunch:{name:"カレーライス（大量作り置き）",cost:200,time:"40分",emoji:"🍛"}, dinner:{name:"カレーライス（昨日の続き）",cost:0,time:"0分",emoji:"🍛"} }, total:260, tip:"カレーは多めに作って翌日も使う。じゃがいも・人参・玉ねぎが安い！" },
+  { day:"日", icon:"☀️", theme:"来週の仕込み日", meals:{ breakfast:{name:"卵かけご飯",cost:30,time:"3分",emoji:"🥚"}, lunch:{name:"残りカレー＋うどん（カレーうどん）",cost:30,time:"5分",emoji:"🍜"}, dinner:{name:"豆腐と卵の中華スープ＋ご飯",cost:120,time:"15分",emoji:"🥣"} }, total:180, tip:"カレーうどんは最高のリメイク！日曜夜は軽めにして週の締めくくり。" },
+];
+
+const shoppingList = [
+  { category:"主食", items:[{name:"米 5kg",price:1500,icon:"🌾"},{name:"食パン 1袋",price:120,icon:"🍞"},{name:"うどん 5食入り",price:180,icon:"🍜"},{name:"ホットケーキミックス",price:150,icon:"🥞"}] },
+  { category:"タンパク質", items:[{name:"鶏むね肉 2枚",price:280,icon:"🍗"},{name:"豚こま 200g",price:250,icon:"🥩"},{name:"卵 10個パック",price:200,icon:"🥚"},{name:"豆腐 2丁",price:120,icon:"⬜"},{name:"サバ缶 2缶",price:200,icon:"🐟"}] },
+  { category:"野菜", items:[{name:"もやし 3袋",price:90,icon:"🌱"},{name:"白菜 1/4個",price:100,icon:"🥬"},{name:"大根 1本",price:120,icon:"🫚"},{name:"玉ねぎ 3個",price:150,icon:"🧅"},{name:"じゃがいも 3個",price:130,icon:"🥔"},{name:"人参 2本",price:100,icon:"🥕"}] },
+  { category:"その他", items:[{name:"バナナ 1房",price:150,icon:"🍌"},{name:"ヨーグルト 400g",price:150,icon:"🥛"},{name:"カレールー",price:200,icon:"🍛"},{name:"味噌 1袋",price:200,icon:"🟤"}] },
+];
+
+const recipes = [
+  { name:"鶏むね肉の照り焼き", emoji:"🍗", cost:140, time:"20分", servings:2, ingredients:["鶏むね肉 1枚","醤油 大さじ2","みりん 大さじ2","砂糖 小さじ1","サラダ油"], steps:["鶏むね肉を薄切りにして、フォークで穴を開ける","醤油・みりん・砂糖を混ぜてタレを作る","フライパンに油を熱し、鶏肉を中火で両面焼く","タレを加えて絡めながら焼き、照りが出たら完成"] },
+  { name:"豚こまと白菜の鍋", emoji:"🍲", cost:220, time:"20分", servings:2, ingredients:["豚こま 150g","白菜 1/4個","豆腐 1丁","だし醤油 大さじ3","水 600ml"], steps:["白菜をざく切りにする","鍋に水とだし醤油を入れて火にかける","沸騰したら白菜・豆腐・豚こまを入れる","野菜が柔らかくなったら完成。ポン酢で食べると美味！"] },
+  { name:"もやし炒め", emoji:"🌱", cost:60, time:"8分", servings:1, ingredients:["もやし 1袋","卵 1個","醤油 小さじ2","ごま油 少々","塩こしょう"], steps:["もやしをさっと水洗いする","フライパンにごま油を熱し、もやしを強火で炒める","卵を割り入れてスクランブルにする","醤油・塩こしょうで味付けして完成"] },
+  { name:"サバ缶と大根の煮物", emoji:"🐟", cost:190, time:"25分", servings:2, ingredients:["サバ缶 1缶","大根 1/3本","醤油 大さじ2","みりん 大さじ2","砂糖 小さじ1","水 200ml"], steps:["大根を2cm厚の輪切りにして電子レンジで3分加熱","鍋に調味料と水を入れて火にかける","大根とサバ缶（汁ごと）を入れて中火で15分煮る","大根に味が染みたら完成。翌日はさらに美味しい！"] },
+];
+
+const mealBgs = { breakfast:"#fef3cd", lunch:"#d4edda", dinner:"#f8d7da" };
+const mealLabels = { breakfast:"朝食", lunch:"昼食", dinner:"夕食" };
+let selectedDay = 0;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderDaySelector() {
+  const el = document.getElementById('daySelector');
+  el.innerHTML = mealPlan.map((d,i) => `
+    <button class="day-btn${i===selectedDay?' active':''}" onclick="selectDay(${i})">
+      <div class="day-btn-icon">${d.icon}</div>
+      <div class="day-btn-name">${d.day}</div>
+      <div class="day-btn-cost">¥${d.total}</div>
+    </button>
+  `).join('');
+}
+
+function renderDayCard() {
+  const d = mealPlan[selectedDay];
+  const meals = ['breakfast','lunch','dinner'].map(k => {
+    const m = d.meals[k];
+    return `<div class="meal-row" style="background:${mealBgs[k]}">
+      <span class="meal-emoji">${m.emoji}</span>
+      <div style="flex:1">
+        <div class="meal-label">${mealLabels[k]}</div>
+        <div class="meal-name">${m.name}</div>
+      </div>
+      <div>
+        <div class="meal-cost">${m.cost===0?'残り物':'¥'+m.cost}</div>
+        <div class="meal-time">${m.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dayCard').innerHTML = `
+    <div class="day-card-header">
+      <div>
+        <div class="day-card-header-label">${d.day}曜日</div>
+        <div class="day-card-header-theme">${d.theme}</div>
+      </div>
+      <div class="day-total-badge">¥${d.total}</div>
+    </div>
+    <div class="meals">${meals}</div>
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <p class="tip-text">${d.tip}</p>
+    </div>
+  `;
+}
+
+function renderWeekSummary() {
+  const rows = mealPlan.map(d => `
+    <div class="week-row">
+      <span class="week-row-label">${d.day}曜日 ${d.theme}</span>
+      <div class="week-bar-wrap">
+        <div class="week-bar" style="width:${(d.total/400)*80}px"></div>
+        <span class="week-cost">¥${d.total}</span>
+      </div>
+    </div>
+  `).join('');
+  const total = mealPlan.reduce((s,d) => s+d.total, 0);
+  document.getElementById('weekSummary').innerHTML = `
+    <div class="week-summary-title">📊 週間コスト内訳</div>
+    ${rows}
+    <div class="week-total">
+      <span class="week-total-label">週合計（食事のみ）</span>
+      <span class="week-total-amount">¥${total.toLocaleString()}</span>
+    </div>
+  `;
+}
+
+function selectDay(i) {
+  selectedDay = i;
+  renderDaySelector();
+  renderDayCard();
+}
+
+function renderShop() {
+  const el = document.getElementById('shopList');
+  el.innerHTML = shoppingList.map(cat => `
+    <div style="margin-bottom:16px">
+      <div class="shop-cat-title">${cat.category}</div>
+      ${cat.items.map(item => `
+        <div class="shop-item">
+          <div class="shop-item-left">
+            <span class="shop-item-icon">${item.icon}</span>
+            <span class="shop-item-name">${item.name}</span>
+          </div>
+          <span class="shop-item-price">¥${item.price}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderRecipes() {
+  const el = document.getElementById('recipeList');
+  el.innerHTML = recipes.map((r,i) => `
+    <div class="recipe-card">
+      <button class="recipe-header" onclick="toggleRecipe(${i})">
+        <div class="recipe-left">
+          <span class="recipe-emoji">${r.emoji}</span>
+          <div>
+            <div class="recipe-name">${r.name}</div>
+            <div class="recipe-meta">⏱ ${r.time}　💰 ¥${r.cost}（約${r.servings}人分）</div>
+          </div>
+        </div>
+        <div class="recipe-arrow" id="arrow-${i}">▼</div>
+      </button>
+      <div class="recipe-body" id="recipe-body-${i}">
+        <div class="recipe-section-title">🛒 材料</div>
+        <div class="ingredients-wrap">
+          ${r.ingredients.map(ing => `<span class="ingredient-tag">${ing}</span>`).join('')}
+        </div>
+        <div class="recipe-section-title">📝 作り方</div>
+        ${r.steps.map((s,j) => `
+          <div class="step-row">
+            <div class="step-num">${j+1}</div>
+            <p class="step-text">${s}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleRecipe(i) {
+  const body = document.getElementById('recipe-body-'+i);
+  const arrow = document.getElementById('arrow-'+i);
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// Init
+renderDaySelector();
+renderDayCard();
+renderWeekSummary();
+renderShop();
+renderRecipes();
+</script>
+</body>
+</html>
